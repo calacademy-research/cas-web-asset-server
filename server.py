@@ -460,7 +460,7 @@ def static(path):
     return static_file(path, root=settings.BASE_DIR)
 
 
-def getFileUrl(filename, collection, file_type, scale, override_url=False):
+def getFileUrl(filename, collection, file_type, scale):
     """getFileUrl: creates server url for images.
         params:
             filename: name of file to create url for
@@ -469,12 +469,9 @@ def getFileUrl(filename, collection, file_type, scale, override_url=False):
             scale: the scale to save the file or image. 0 is original size.
             override_url: used override the sever name variable for a custom public server name
      """
-    if override_url:
-        server_name = f"{settings.PUBLIC_SERVER}:{settings.PUBLIC_SERVER_PORT}"
-        protocol = settings.PUBLIC_SERVER_PROTOCOL
-    else:
-        server_name = f"{settings.SERVER_NAME}:{settings.SERVER_PORT}" if settings.OVERRIDE_PORT else settings.SERVER_NAME
-        protocol = settings.SERVER_PROTOCOL
+
+    server_name = f"{settings.SERVER_NAME}:{settings.SERVER_PORT}" if settings.OVERRIDE_PORT else settings.SERVER_NAME
+    protocol = settings.SERVER_PROTOCOL
 
     return '%s://%s/static/%s' % (
         protocol,
@@ -495,8 +492,7 @@ def getfileref():
         request.query.filename,
         request.query.coll,
         request.query['type'],
-        request.query.scale,
-        settings.INTERNAL
+        request.query.scale
     )
 
 
@@ -675,7 +671,7 @@ def fileupload():
     try:
         image_db.create_image_record(
             original_filename,
-            getFileUrl(storename, request.forms.coll, 'file', 0, settings.INTERNAL),
+            getFileUrl(storename, request.forms.coll, 'file', 0),
             storename,
             request.forms.coll,
             original_path,
